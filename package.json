@@ -15,6 +15,7 @@
     "version:manifests": "node scripts/update-manifest-version.js",
     "build:chrome": "pnpm build && node scripts/copy-manifest.js chrome",
     "build:firefox": "pnpm build && node scripts/copy-manifest.js firefox",
+    "generate:video": "node ./preview/scripts/generate-video.js",
     "generate:previews": "node ./preview/scripts/generate-previews.js"
   },
   "dependencies": {
