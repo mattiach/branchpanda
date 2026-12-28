@@ -155,10 +155,17 @@ const LANG_DEPS: Record<string, string[]> = {
   less: ['css'],
   stylus: ['css'],
   markdown: ['markup'],
+  // PHP and Twig add global Prism hooks: without markup-templating they break every language.
+  php: ['markup-templating'],
+  twig: ['markup-templating'],
+  crystal: ['ruby'],
+  vbnet: ['basic'],
 };
 
 const LANG_IMPORTS: Record<string, () => Promise<unknown>> = {
   clike: () => import('prismjs/components/prism-clike'),
+  basic: () => import('prismjs/components/prism-basic'),
+  'markup-templating': () => import('prismjs/components/prism-markup-templating'),
   typescript: () => import('prismjs/components/prism-typescript'),
   tsx: () => import('prismjs/components/prism-tsx'),
   javascript: () => import('prismjs/components/prism-javascript'),
@@ -266,7 +273,7 @@ export async function ensurePrismLanguage(lang: string): Promise<string> {
 
   try {
     for (const dep of LANG_DEPS[lang] ?? []) {
-      await ensurePrismLanguage(dep);
+      if ((await ensurePrismLanguage(dep)) === 'plain') return 'plain';
     }
     await loader();
     loadedLangs.add(lang);

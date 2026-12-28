@@ -1,0 +1,6 @@
+# Patched versions of transitive dev dependencies. They only back the
+# prerender feature of @preact/preset-vite, which this project does not use.
+overrides:
+  css-what: ^8.1.0
+  domutils: ^4.1.0
+  node-html-parser: ^9.0.23

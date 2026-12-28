@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { HIGHLIGHT_MAX_BYTES, HIGHLIGHT_MAX_LINES } from '../../utils/syntax.utils';
-import { applySearchHighlights, clearSearchHighlights, scrollRangeIntoView } from '../../utils/text-search.utils';
+import { applySearchHighlights, clearSearchHighlights, escapeHtml, scrollRangeIntoView } from '../../utils/text-search.utils';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 
 interface Props {
@@ -52,6 +52,14 @@ export function CodeDisplay({
         setHtml(result.html);
         setHighlighted(result.highlighted);
         setLanguage(result.language);
+      })
+      .catch(error => {
+        console.error('highlightCode:', error);
+        if (cancelled) return;
+        // Highlighting is optional: always show the code.
+        setHtml(escapeHtml(code));
+        setHighlighted(true);
+        setLanguage('plain');
       });
 
     return () => {
@@ -100,7 +108,7 @@ export function CodeDisplay({
       )}
 
       <div class="flex-1 min-w-0 relative">
-        {!html ? (
+        {html === null ? (
           <div class="flex items-center gap-2 p-4 text-muted-foreground">
             <LoadingSpinner size="sm" />
             <span>Highlighting…</span>
