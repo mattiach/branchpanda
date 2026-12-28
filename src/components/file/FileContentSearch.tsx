@@ -40,7 +40,7 @@ export function FileContentSearch({
 
   return (
     <motion.div
-      className="hidden lg:flex items-center shrink-0 min-w-0"
+      className="flex items-center shrink-0 min-w-0"
       initial={{ opacity: 0, width: 0 }}
       animate={{ opacity: 1, width: 'auto', transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
       exit={{ opacity: 0, width: 0, transition: { duration: 0.14 } }}

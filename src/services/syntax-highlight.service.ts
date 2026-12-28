@@ -9,7 +9,7 @@ const highlightCache = new Map<string, string>();
 const MAX_CACHE_ENTRIES = 32;
 
 function cacheKey(code: string, lang: string): string {
-  return `${lang}:${code.length}:${code.slice(0, 64)}:${code.slice(-64)}`;
+  return `${lang}:${code}`;
 }
 
 function trimCache() {
@@ -30,7 +30,7 @@ export async function highlightCode(
 
   const key = cacheKey(code, language);
   const cached = highlightCache.get(key);
-  if (cached) return { html: cached, language, highlighted: true };
+  if (cached !== undefined) return { html: cached, language, highlighted: true };
 
   const Prism = await getPrism();
   const prismLang = await ensurePrismLanguage(language);

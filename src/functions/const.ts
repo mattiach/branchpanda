@@ -94,6 +94,8 @@ function watchHostLayout(sidebar: HTMLElement): () => void {
 
 let stopLayoutWatch: (() => void) | null = null;
 let hostBodyOverflow = '';
+let bodyScrollLocked = false;
+let removeSidebarTimer: ReturnType<typeof setTimeout> | undefined;
 let autoOpenSidebar = new URLSearchParams(location.search).get('branchpanda') === 'open';
 
 function getExtensionUrl(path: string): string {
@@ -293,20 +295,36 @@ function createSidebar(repo: string): HTMLDivElement {
   return sidebar;
 }
 
+function lockBodyScroll(): void {
+  // Never save our own 'hidden' as the host value, or the page stays locked for good.
+  if (bodyScrollLocked) return;
+  bodyScrollLocked = true;
+  hostBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+}
+
+function unlockBodyScroll(): void {
+  if (!bodyScrollLocked) return;
+  bodyScrollLocked = false;
+  document.body.style.overflow = hostBodyOverflow;
+}
+
 function openSidebar(): void {
   const repo = getRepo();
   if (!repo) return;
+
+  // Reopened during the closing animation: keep the sidebar that was about to be removed.
+  clearTimeout(removeSidebarTimer);
 
   let sidebar = document.getElementById(BP_SIDEBAR_ID) as HTMLDivElement | null;
   if (!sidebar) {
     sidebar = createSidebar(repo);
     document.body.appendChild(sidebar);
-    stopLayoutWatch = watchHostLayout(sidebar);
   }
+  stopLayoutWatch ??= watchHostLayout(sidebar);
 
   syncSidebarLayout(sidebar);
-  hostBodyOverflow = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
+  lockBodyScroll();
 
   requestAnimationFrame(() => {
     sidebar!.classList.add('bp-open');
@@ -321,9 +339,10 @@ function closeSidebar(): void {
     sidebar.classList.remove('bp-open');
     stopLayoutWatch?.();
     stopLayoutWatch = null;
-    setTimeout(() => { sidebar.remove(); }, 310);
+    clearTimeout(removeSidebarTimer);
+    removeSidebarTimer = setTimeout(() => { sidebar.remove(); }, 310);
   }
-  document.body.style.overflow = hostBodyOverflow;
+  unlockBodyScroll();
   document.getElementById(BP_BTN_ID)?.classList.remove('bp-active');
 }
 
@@ -385,6 +404,10 @@ function injectButton(): void {
 function removeInjection(): void {
   document.getElementById(BP_BTN_ID)?.remove();
   document.getElementById(BP_SIDEBAR_ID)?.remove();
+  clearTimeout(removeSidebarTimer);
+  stopLayoutWatch?.();
+  stopLayoutWatch = null;
+  unlockBodyScroll();
 }
 
 injectButton();
